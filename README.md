@@ -1,1 +1,130 @@
-# cc-dispatch
+# CC Dispatch
+
+**CC Dispatch** is an isolated, multi-Crew AI engineering system that lets you commission, supervise, and run containerized **Claude Code Crews** across multiple projects — without mixing secrets, billing, or codebases between organizations.
+
+> **How to use this repository:** This repo is the **system map and implementation reference hub** for both humans and AI agents. It explains how every piece of CC Dispatch fits together and routes you to the exact component repository that owns each setup or workflow. **Do not clone this repo as a Works Admin or Superintendent workspace.**
+
+---
+
+## System Overview (How the Pieces Connect)
+
+```mermaid
+flowchart TB
+  subgraph Planes["3 Operating Planes (Where You Work)"]
+    WA["Master Works Admin\n(1 per Works · Desktop)\nBackend, Vault, Crews, Billing"]
+    SUP["Superintendent\n(1 per Project · Desktop)\nDay-to-day Crew Steering"]
+    COM["Works Project Commissioner\n(1 per Project · Gemini Voice / Mobile)\nScoping, Guidebooks, Day 30+ Reviews"]
+  end
+
+  subgraph Control["Works Control Plane (Cloudflare + GCP)"]
+    DASH["Works Dashboard\nCloudflare Worker + D1 Orderbook\n(Cloudflare Access Protected)"]
+    AIG["1:1 Cloudflare AI Gateway (BYOK)\ncc-dispatch-<works>\nEdge LLM Keys · Logs · 3-Tier Routing"]
+    GSM["Isolated GCP Secret Manager Vault\nPer-Works Credentials"]
+  end
+
+  subgraph Repos["Per-Works GitHub Repositories"]
+    SD["cc-dispatch-super-docs\nProject Strategy, Charters,\nBriefs, Handoffs, Commissioner Notes"]
+    GB["cc-dispatch-guidebooks\nWorks-Operative Roadwork\nGuidebook Templates"]
+    TR["Target & Reference Repos\nYour Application Codebases"]
+    NX["nexus-<crew>\nPer-Crew Roadwork Memory\n& Tailored Guidebooks"]
+  end
+
+  subgraph Runtime["Isolated Execution (Dedicated Railway Workspace)"]
+    CREW["Crew Container(s) — 1..N per Project\nClaude Code (Chief + Workers) · /workspace\nCloudflare Tunnel: /terminal & -preview"]
+  end
+
+  WA -->|"provisions & deploys"| DASH
+  WA -->|"populates"| GSM
+  WA -->|"provisions"| CREW
+  COM -->|"voice/text via /mcp/project"| DASH
+  COM -->|"edits docs & notes"| SD
+  COM -->|"curates templates"| GB
+  SUP -->|"reads/writes Orderbook & hydrates"| DASH
+  SUP -->|"steers over Tunnel MCP"| CREW
+  DASH -->|"routes API-mode Crews"| AIG
+  DASH -->|"syncs billing & repos"| CREW
+  CREW -->|"builds & commits"| TR
+  CREW -->|"reads templates (RO)"| GB
+  CREW -->|"maintains state"| NX
+```
+
+---
+
+## Core Building Blocks & Relationships
+
+| Component | Cardinality | Purpose & Isolation Boundary |
+| :--- | :--- | :--- |
+| **Works** | **1 per Org / Environment** *(Preferred SOP: `1 GitHub Org → 1 Works → 1 Railway Workspace → 1 Cloudflare AI Gateway` + 1 GCP Secret Manager vault)* | The top-level isolated deployment unit. Owns one Cloudflare Worker + D1 Dashboard, one Zero Trust Access roster, one dedicated Railway Workspace, one 1:1 Cloudflare AI Gateway (`cc-dispatch-<works>`), and one GCP Secret Manager vault. |
+| **Project** | **1..N per Works** | A product or initiative inside a Works. Holds strategic docs in `cc-dispatch-super-docs/projects/<project>/`, Work Orders, Target (R/W) and Reference (RO) repos, and Project Default 3-Tier API routing. |
+| **Crew** | **1..N per Project** *(1 per architectural plane)* | An isolated Railway container running Claude Code on a persistent `/workspace` volume behind Cloudflare Tunnel & Access. Comes in two types: **Roadwork** (full structured Chief + Workers framework in `nexus-<crew>`) or **Utility** (lightweight Claude Code workspace). |
+| **Guidebooks** | **3 Tiers** *(Org → Works → Crew)* | Reusable architectural/stack standards. **Tier 1:** `organizational-guidebooks` (org-wide starter catalog for standalone Roadwork). **Tier 2:** `<org>/cc-dispatch-guidebooks` (per-Works operative template store auto-wired into every Crew). **Tier 3:** `nexus-<crew>/roadwork/guidebooks/` (live per-Crew guidebooks tailored to a specific Project). |
+
+---
+
+## The 3 Operating Planes (Roles & Tools)
+
+CC Dispatch separates **infrastructure administration**, **day-to-day execution leadership**, and **strategic voice commissioning** into three distinct session roles so they never step on each other:
+
+| Plane | Session Role | Count | Preferred Tool | Where It Lives |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. Works Admin** | **Master Works Admin** — stand up or rotate a Works (GCP vault, Dashboard deploy, Cloudflare Access & AI Gateway) and provision, bill, or retire Crews | **1 per Works** | **Antigravity** *(preferred)*, Codex, Claude Desktop (Code), or CLI | Inside your **`cc-dispatch-<works>`** desktop workspace *(never runs Superintendent shifts)* |
+| **2. Supervision** | **Superintendent** — lead a Project day-to-day, steer its Crews over Tunnel MCP, verify live previews, and manage Work Orders & handoffs | **1 per Project** *(1:1)* | **Antigravity** *(preferred)*, Codex, Claude Desktop (Code), or CLI | A separate chat session in **`cc-dispatch-<works>`**, **or** a **Supervision-Only workspace** on another machine (no admin credentials) |
+| **3. Commissioning** | **Works Project Commissioner** — brainstorm ideas, commission new Projects, curate Works Guidebooks, and run Day 30+ ongoing reviews hands-free | **1 per Project** *(1:1)* | **Gemini app** *(preferred for Live phone voice)*, Codex, Claude, or ChatGPT | Connected via two interactive connectors (once per Gemini account + once per Works) |
+
+### Key Rules That Keep the Roles Clean
+- **Strict 1:1 Project ownership:** Every Project has **one Superintendent** (desktop) and **one Commissioner** (voice/mobile).
+- **Zero-collision communication:** The Commissioner writes strategic docs, `COMMISSIONER_NOTES.md`, and Work Orders through the Works Dashboard; the Superintendent hydrates those updates at shift start and drives the Crews; Crews build in Target repos and report status back to the Orderbook.
+- **Zero raw LLM keys on Crews:** Metered API Crews route exclusively through the Works' **1:1 Cloudflare AI Gateway (BYOK)** with **3-Tier Model Assignment** (`opus` / `sonnet` / `haiku` slots for **Chief (Main Session Agent)** and **Workers (Sub-Agents)**). Raw provider keys live only at Cloudflare's edge — never in D1, GSM, or Crew containers.
+
+---
+
+## The 2 Web Surfaces (What You Open in a Browser)
+
+1. **Works Dashboard (`https://<works-host>`):** Live fleet status across every Project and Crew, Work Orders & Suggestion Box, `🏛️ + Commissioner` launcher, `🔑 API Keys` (Project Defaults + Cloudflare AI Gateway BYOK link), per-Crew `💳 Billing` (switch between **Claude Sub** and **Project API Keys** with zero Railway restarts), Target/Reference repo vault, and native `👥 Access` (**Operator** vs. **Preview Only** team sharing).
+2. **Per-Crew Browser Terminals & Live Previews (`https://<crew>.<domain>/terminal`):** Watch any Crew's Claude Code session live or take over directly (typing auto-pauses the Superintendent so you never collide), enter per-Crew dev keys via masked `/tooling-secrets`, and open shareable app (`https://<crew>-preview.<domain>`) or Roadwork doc previews (`/__roadwork/`).
+
+---
+
+## Implementation Path ("Start Here")
+
+Follow these repositories in order — each owning README contains the complete, up-to-date step-by-step instructions for its plane:
+
+1. **Stand up a Works (Day 0 — Required First):**
+   Go to **[`cc-dispatch-works`](https://github.com/2ndcortex-labs/cc-dispatch-works#readme)** to create your `cc-dispatch-<works>` workspace, configure your isolated GCP Secret Manager vault, deploy the Cloudflare Worker + D1 Dashboard + 1:1 AI Gateway (BYOK), and provision Crews.
+2. **Connect Voice / Mobile Commissioning *(recommended — or add anytime after your Dashboard is live)*:**
+   Go to **[`cc-dispatch-commissioners`](https://github.com/2ndcortex-labs/cc-dispatch-commissioners#readme)** to add the one-time Gemini/Codex Commissioner Specs connector + `/works-project-commissioner` Skill, connect your deployed Works, and launch voice-driven Project scoping or ongoing reviews.
+3. **Run Superintendent Shifts (Same Machine or Supervision-Only Machine):**
+   Go to **[`cc-dispatch-super`](https://github.com/2ndcortex-labs/cc-dispatch-super#readme)** to launch a Superintendent session in your existing `cc-dispatch-<works>` workspace — or set up a lightweight Supervision-Only machine for a teammate or second laptop without Works Admin credentials.
+4. **Curate Starter Guidebook Templates *(optional org-wide library)*:**
+   Go to **[`organizational-guidebooks`](https://github.com/2ndcortex-labs/organizational-guidebooks#readme)** for org-level starter templates used by standalone Roadwork projects (each Works automatically creates and wires its own operative `<org>/cc-dispatch-guidebooks` store during setup).
+
+---
+
+## Repository Directory
+
+### Platform Repositories (`2ndcortex-labs`)
+
+| Repository | Purpose | Primary Audience | Guide |
+| :--- | :--- | :--- | :--- |
+| **`cc-dispatch`** *(this repo)* | System architecture map, component relationships, and implementation router | Humans & AI Agents | [README.md](./README.md) · [AGENTS.md](./AGENTS.md) |
+| **`cc-dispatch-works`** | Control plane & backend infrastructure (Dashboard Worker, D1 Orderbook, Railway Crew image, GSM & deploy scripts, Works Admin skills) | Master Works Admin | [README.md](https://github.com/2ndcortex-labs/cc-dispatch-works#readme) |
+| **`cc-dispatch-super`** | Lightweight runtime-only workspace for running Superintendent sessions (no admin infra or secrets) | Superintendents (Desktop / Team) | [README.md](https://github.com/2ndcortex-labs/cc-dispatch-super#readme) |
+| **`cc-dispatch-commissioners`** | Public Commissioner Constitution, Voice Stand-Up Skill, Guidebook Skill, and Gemini/Codex connector setup | Commissioners (Voice / Mobile) | [README.md](https://github.com/2ndcortex-labs/cc-dispatch-commissioners#readme) |
+| **`organizational-guidebooks`** | Org-level starter Roadwork guidebook templates (self-excluded from direct Project attachment) | Architects / Standalone Roadwork | [README.md](https://github.com/2ndcortex-labs/organizational-guidebooks#readme) |
+
+### Per-Works Repositories *(Auto-Created During Setup & Provisioning)*
+
+You do not clone or create these manually — `cc-dispatch-works` creates and wires them automatically inside your target GitHub Organization:
+
+| Repository Pattern | Created By | Purpose |
+| :--- | :--- | :--- |
+| **`<org>/cc-dispatch-super-docs`** | `works-setup-gsm.sh` | Per-Works strategic & operational docs for every Project (`northstar.md`, `manifesto.md`, `geometry.md`, `BRIEF.md`, `PLAYBOOK_local.md`, `HANDOFF.md`, `COMMISSIONER_NOTES.md`, `charter.md`). |
+| **`<org>/cc-dispatch-guidebooks`** | `works-setup-gsm.sh` | Per-Works operative Roadwork guidebook template store (R/W for Commissioners, RO auto-wired into every Crew's `ROADWORK_CONFIG`). |
+| **`<org>/nexus-<crew>`** | Crew provisioning (`Dashboard` / `bootstrap`) | Per-Crew Roadwork memory, plans, and live tailored guidebooks (R/W for the Crew, RO for Commissioners via `read_project_nexus`). |
+| **Target & Reference Repos** | Your existing product repos | Application codebases attached to a Project via the Dashboard (`Target` = R/W for Crews; `Reference` = RO context). |
+
+---
+
+## For AI Agents
+
+If you are an AI agent reading this repository to help an operator implement or use CC Dispatch, see **[`AGENTS.md`](./AGENTS.md)** for the exact intent-to-repository routing table.
