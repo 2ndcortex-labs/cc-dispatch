@@ -14,7 +14,6 @@ This repository (`2ndcortex-labs/cc-dispatch`) is a **read-only documentation an
 | Stand up a new Works, rotate secrets, deploy/upgrade the Dashboard, configure Cloudflare AI Gateway (BYOK), or provision/bill Crews | `2ndcortex-labs/cc-dispatch-works` | https://github.com/2ndcortex-labs/cc-dispatch-works#readme |
 | Supervise a Crew (1:1 per Crew, in an existing `cc-dispatch-<works>` workspace or on a Supervision-Only machine) | `2ndcortex-labs/cc-dispatch-super` | https://github.com/2ndcortex-labs/cc-dispatch-super#readme |
 | Set up a phone/voice Works Project Commissioner in Gemini or Codex, or read the Commissioning Constitution & Skills | `2ndcortex-labs/cc-dispatch-commissioners` | https://github.com/2ndcortex-labs/cc-dispatch-commissioners#readme |
-| Browse or author org-wide starter Roadwork guidebook templates (for standalone Roadwork; per-Works templates live in `<org>/cc-dispatch-guidebooks`) | `2ndcortex-labs/organizational-guidebooks` | https://github.com/2ndcortex-labs/organizational-guidebooks#readme |
 
 ## Document Ownership & Plane Boundaries (For Agents)
 
@@ -23,13 +22,13 @@ When guiding operators or referencing CC Dispatch docs, preserve these strict pl
 | Plane | Repo & Path | Canonical Files | Writer(s) | Crosses Membrane to Crew? |
 | :--- | :--- | :--- | :--- | :--- |
 | **Works** | `<org>/cc-dispatch-super-docs/shared/` | `PLAYBOOK.md` | Operator / Works Admin | No |
-| **Works (Guidebooks)** | `<org>/cc-dispatch-guidebooks/` | `<slug>.md` | Commissioner / Operator / Super | **Yes** *(RO via `ROADWORK_CONFIG`; membrane-pure)* |
-| **Project / Commissioning** | `<org>/cc-dispatch-super-docs/projects/<project>/` | `northstar.md`, `manifesto.md`, `geometry.md`, `DECISIONS.md`, `COMMISSIONER_NOTES.md` | Commissioner / Operator *(Supers may append cross-plane rulings to `DECISIONS.md` via `project-save`; `COMMISSIONER_NOTES.md` is Commissioner-only)* | No *(compiled into `charter.md`)* |
+| **Works (Templates)** | `<org>/cc-dispatch-guidebooks/` *(+ optional Works-configured RO `SCL_ORG_GUIDEBOOKS_REPO`)* | `<slug>.md` | Commissioner / Operator / Super | No *(drawn upon to derive Project guidebooks)* |
+| **Project / Commissioning** | `<org>/cc-dispatch-super-docs/projects/<project>/` | `northstar.md`, `manifesto.md`, `geometry.md`, `guidebooks/<slug>.md`, `DECISIONS.md`, `COMMISSIONER_NOTES.md` | Commissioner / Operator *(Supers may append cross-plane rulings to `DECISIONS.md` via `project-save`; `COMMISSIONER_NOTES.md` & `guidebooks/*.md` are Commissioner-owned)* | **`guidebooks/<slug>.md` ONLY** *(synced RO to `/workspace/.project-guidebooks/`; must be 100% membrane-pure)* |
 | **Crew Supervision (1:1)** | `<org>/cc-dispatch-super-docs/projects/<project>/crews/<crew>/` | `charter.md`, `BRIEF.md`, `PLAYBOOK_local.md`, `HANDOFF.md`, `DECISIONS.md`, `notes/*.md` | `charter.md` & `PLAYBOOK_local.md`: Commissioner/Operator; `BRIEF.md`, `HANDOFF.md`, `DECISIONS.md`, `notes/*`: Crew's Super | **`charter.md` ONLY** *(must be 100% membrane-pure)* |
-| **Crew Execution (Build System)** | `<org>/nexus-<crew>` + Target/Reference Repos | `roadwork/charter.md` *(or `/workspace/charter.md`)*, `roadwork/guidebooks/<slug>.md`, Roadwork plans, Target code | Crew (Claude Code) single-writer *(Commissioner has RO `read_project_nexus`)* | Lives inside Crew |
+| **Crew Execution (Build System)** | `/workspace/.project-guidebooks/` + `<org>/nexus-<crew>` + Target/Reference Repos | Seeded `charter.md`, RO `.project-guidebooks/*.md`, Crew plans, Target code | Crew (Claude Code) single-writer on `nexus-<crew>` & Target repos *(Commissioner has RO `read_project_nexus`)* | Lives inside Crew |
 
 - **Membrane Rule:** Never expose Super/Commissioner/Dispatch filenames (`northstar.md`, `manifesto.md`, `geometry.md`, `BRIEF.md`, `HANDOFF.md`, `PLAYBOOK.md`, `COMMISSIONER_NOTES.md`) or roles to a Crew's Claude Code session.
-- **Auto-Hydration:** Every 1:1 Crew Super hydrates **Works** (`shared/PLAYBOOK.md`) + **Project** (all 5 Project files) + **its own Crew folder** at shift start (`super-docs.sh hydrate <crew>`).
+- **Auto-Hydration & Mandate:** Every 1:1 Crew Super hydrates **Works** (`shared/PLAYBOOK.md`) + **Project** (all Project docs + `projects/<project>/guidebooks/*.md`) + **its own Crew folder** at shift start (`super-docs.sh hydrate <crew>`) and enforces mandated Project guidebooks.
 
 ## Quick Workspace Rule for Operators
 - **Works Admin + Superintendents (primary machine):** Create and select a dedicated local workspace folder named `cc-dispatch-<works>`, clone `cc-dispatch-works` there, keep one dedicated **Master Works Admin** chat session, and open a separate **Superintendent** chat session per Crew (launched via **`👷 Super`** on each Crew card).
