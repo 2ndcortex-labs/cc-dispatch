@@ -79,6 +79,57 @@ CC Dispatch separates **infrastructure administration**, **day-to-day execution 
 
 ---
 
+## Documents by Plane & Membrane Boundary
+
+CC Dispatch keeps strategic, supervisory, and build-system documents strictly separated across **four planes**. Only **`charter.md`** and **Works Guidebook Templates (`<org>/cc-dispatch-guidebooks/<slug>.md`)** ever cross the membrane into a Crew's Claude Code session — every other Super/Commissioner document stays strictly outside the Crew.
+
+### 1. Works Plane *(Works-Wide Standards & Templates)*
+
+| Document & Location | Purpose | Written By | Read By | Crosses to Crew? |
+| :--- | :--- | :--- | :--- | :--- |
+| **`shared/PLAYBOOK.md`** *(in `<org>/cc-dispatch-super-docs`)* | Works-wide Superintendent governance, safety invariants, and Decision Rubric | Operator / Works Admin | All Crew Supers (auto-hydrated first) | No |
+| **`<slug>.md`** *(in `<org>/cc-dispatch-guidebooks`)* | Works-operative Roadwork Guidebook Templates (approved stacks, vendors, SOPs, coding standards) | Commissioner / Operator / Super | Auto-wired read-only into every Crew's `ROADWORK_CONFIG` | **Yes** *(must be membrane-pure)* |
+
+*(Org-level starter templates live separately in [`organizational-guidebooks`](https://github.com/2ndcortex-labs/organizational-guidebooks#readme) for standalone Roadwork and are excluded from direct Project attachment.)*
+
+### 2. Project / Commissioning Plane *(Shared Across All 1:1 Crew Supers on a Project)*
+
+Stored in **`<org>/cc-dispatch-super-docs/projects/<project>/`** — automatically hydrated at shift start by every Crew Super on that Project so sibling Crews stay aligned:
+
+| Document | Purpose | Written By | Read By | Crosses to Crew? |
+| :--- | :--- | :--- | :--- | :--- |
+| **`northstar.md`** | Enduring purpose, measurable outcomes, and explicit non-goals | Commissioner / Operator | All Project Crew Supers (RO) | No *(compiled into `charter.md`)* |
+| **`manifesto.md`** | Craft convictions, ranked trade-offs, and hard red lines | Commissioner / Operator | All Project Crew Supers (RO) | No *(compiled into `charter.md`)* |
+| **`geometry.md`** | Decomposition into independent planes (= Crews), ownership boundaries, inter-plane contracts, Crew Types (`Roadwork` vs. `Utility`), and per-plane tech stacks | Commissioner / Operator | All Project Crew Supers (RO) | No *(relevant plane compiled into `charter.md`)* |
+| **`DECISIONS.md`** | Project-wide and cross-plane rulings (shared API/schema contracts, auth/error formats, vendor rulings affecting >1 Crew) | Commissioner / Operator / Supers (`project-save`) | Commissioner & all Project Crew Supers | No |
+| **`COMMISSIONER_NOTES.md`** | Asynchronous Commissioner-owned quick notes, course corrections, and nudges for Supers | Commissioner only *(single-writer)* | All Project Crew Supers (RO, auto-hydrated) | No |
+
+### 3. Crew Supervision Plane *(Scoped 1:1 to One Crew's Superintendent)*
+
+Stored in **`<org>/cc-dispatch-super-docs/projects/<project>/crews/<crew>/`** — sparse-checked out only for that Crew's Super (sibling Crews' private folders are isolated):
+
+| Document | Purpose | Written By | Read By | Crosses to Crew? |
+| :--- | :--- | :--- | :--- | :--- |
+| **`charter.md`** | Self-contained Build-System contract compiled from Project `northstar.md`, `manifesto.md`, and this Crew's plane/stack in `geometry.md` | Commissioner / Operator *(Charter Guard protects live Crews)* | Crew's Super + **seeded into Crew** | **Yes** *(must be 100% membrane-pure)* |
+| **`BRIEF.md`** | Concrete operational reality for this Crew (attached repos, environments, current horizon, required tooling secret *key names* — zero values, hard constraints) | Commissioner / Operator / Crew's Super | Crew's Super | No |
+| **`PLAYBOOK_local.md`** | Delta-only Super overrides to `shared/PLAYBOOK.md` (autonomy vs. escalation, preview gates, pacing) | Operator / Commissioner | Crew's Super (RO) | No |
+| **`HANDOFF.md`** | Rolling shift-to-shift state log (completed work, active Work Order, blockers, preview URLs, next 1–3 steps) | Crew's Super *(every milestone & end of shift)* | Next Super shift & Commissioner | No |
+| **`DECISIONS.md`** | Crew-local settled rulings affecting only this Crew's plane | Crew's Super | Next Super shift & Commissioner | No |
+| **`notes/*.md`** | Optional Crew-specific working specs or reference notes | Crew's Super | Crew's Super | No |
+
+### 4. Crew Execution / Build-System Plane *(Inside the Crew Container & Its Repos)*
+
+Owned directly by the Crew's Claude Code session (**Chief** + **Workers**) — Supers never write directly to `nexus-<crew>`:
+
+| Artifact & Location | Purpose | Written By | Read By |
+| :--- | :--- | :--- | :--- |
+| **`nexus-<crew>/roadwork/charter.md`** *(Roadwork)* or **`/workspace/charter.md`** *(Utility)* | Seeded Build-System copy of `charter.md` (sole strategic doc crossing the membrane) | Seeded via Crew at stand-up | Crew (Chief & Workers) |
+| **`nexus-<crew>/roadwork/guidebooks/<slug>.md`** *(Roadwork)* | Live per-Crew operational guidebooks tailored from `<org>/cc-dispatch-guidebooks` | Crew (Chief & Workers) | Crew (R/W) · Commissioner (RO via `read_project_nexus`) |
+| **`nexus-<crew>/`** *(Roadwork memory, Atlases, Destinations)* | Crew's internal engineering plans and working memory | Crew only *(single-writer)* | Crew (R/W) · Commissioner (RO) |
+| **Target Repos (R/W) & Reference Repos (RO)** | Versioned application codebases attached via the Dashboard FGT Vault | Crew *(Target repos only)* | Crew · Operator |
+
+---
+
 ## The 2 Web Surfaces (What You Open in a Browser)
 
 1. **Works Dashboard (`https://<works-host>`):** Live fleet status across every Project and Crew, Work Orders & Suggestion Box, `🏛️ + Commissioner` launcher, `🔑 API Keys` (Project Defaults + Cloudflare AI Gateway BYOK link), per-Crew `💳 Billing` (switch between **Claude Sub** and **Project API Keys** with zero Railway restarts), Target/Reference repo vault, and native `👥 Access` (**Operator** vs. **Preview Only** team sharing).
