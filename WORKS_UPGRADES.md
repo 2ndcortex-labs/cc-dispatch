@@ -30,6 +30,7 @@ When checking whether an existing Works needs updates (or when asked *"check for
 
 | Upgrade ID | Date | Min Commit (`cc-dispatch-works`) | Scope | Priority | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **[`UPG-2026-12-31-01`](#upg-2026-12-31-01)** | 2026-12-31 | `8e3a953` | Dashboard Worker | Required *(especially on shared CF accounts & new Works)* | Fix brand-new Works zero-tunnel isolation leak (`Unassigned Crews`) & add Day-0 startup card |
 | **[`UPG-2026-12-30-05`](#upg-2026-12-30-05)** | 2026-12-30 | `cdd64e5` | Railway Crew Image | Optional *(Recommended for Sub Crews)* | 26-hour idle Claude Sub auto-logout watchdog (`CLAUDE_IDLE_LOGOUT_HOURS=26`) |
 | **[`UPG-2026-12-30-04`](#upg-2026-12-30-04)** | 2026-12-30 | `51351c5` | Dashboard Worker · Optional GSM · Gemini Skill | Required *(for Project Guidebooks)* | 3-layer Guidebooks: optional Works-level RO org template ref, Commissioner Project guidebooks, & curated RO Crew sync |
 | **[`UPG-2026-12-30-03`](#upg-2026-12-30-03)** | 2026-12-30 | `931dc42` | Dashboard Worker · D1 *(auto-migrated)* | Required | Enforce 1:1 per-Crew Superintendents with auto-replacing shifts & Crew-card Super launcher |
@@ -39,6 +40,33 @@ When checking whether an existing Works needs updates (or when asked *"check for
 ---
 
 ## Detailed Upgrade Instructions
+
+### <a id="upg-2026-12-31-01"></a>`UPG-2026-12-31-01` — Brand-New Works Zero-Tunnel Isolation Fix & Day-0 Startup Card
+
+- **Date:** 2026-12-31 · **Min Commit:** `8e3a953`
+- **Applies To:** Dashboard Worker
+- **Priority:** Required *(especially for new Works or any Works sharing a Cloudflare account with other Works)*
+
+#### What Changed
+- Fixed a multi-Works isolation bug in `listWorkerTunnels()` where a brand-new Works with **0** Crew tunnel CNAMEs in its Cloudflare zone fell back to discovering all `cc-*`/`rw-*` tunnels across the shared Cloudflare account — causing foreign Crews to appear as **`📦 Unassigned Crews`**.
+- Replaced the stale empty-Works placeholder (which referenced the retired `📋 + Project Brief` button) with a clean Day-0 **"Ready to Start Your First Project"** startup card offering direct **`🏛️ + Commissioner`** and **`+ Project`** buttons.
+
+#### How to Check If Already Applied
+- Check local repo: `git merge-base --is-ancestor 8e3a953 HEAD && echo OK || echo BEHIND`.
+- On an empty Works sharing a Cloudflare account, confirm zero foreign Crews appear under `📦 Unassigned Crews` and the Day-0 startup card renders cleanly.
+
+#### Apply Instructions
+1. Pull latest `cc-dispatch-works` `main` and redeploy the Works Dashboard:
+   ```bash
+   git pull --ff-only origin main
+   ./scripts/deploy-dispatch.sh --works <works>
+   ```
+
+#### Verify
+- `deploy-dispatch.sh` prints `OK` for all post-deploy checks (`Worker & D1`, `Access Gate`, `Access Bypass`, `AI Gateway`).
+- Reload the Works Dashboard: empty Works show the Day-0 startup card with zero leaked `Unassigned Crews`.
+
+---
 
 ### <a id="upg-2026-12-30-05"></a>`UPG-2026-12-30-05` — 26-Hour Idle Claude Sub Auto-Logout Watchdog
 
