@@ -11,6 +11,7 @@ This repository (`2ndcortex-labs/cc-dispatch`) is a **read-only documentation an
 | User Intent | Owning Repository | Entry Document |
 | :--- | :--- | :--- |
 | Understand how CC Dispatch works, roles, planes, or repo relationships | `2ndcortex-labs/cc-dispatch` *(this repo)* | [`README.md`](./README.md) |
+| Check whether an existing Works needs platform updates (Dashboard redeploy, token scopes, Railway Crew image, Gemini Skill) | `2ndcortex-labs/cc-dispatch` *(this repo)* | [`WORKS_UPGRADES.md`](./WORKS_UPGRADES.md) |
 | Stand up a new Works, rotate secrets, deploy/upgrade the Dashboard, configure Cloudflare AI Gateway (BYOK), or provision/bill Crews | `2ndcortex-labs/cc-dispatch-works` | https://github.com/2ndcortex-labs/cc-dispatch-works#readme |
 | Supervise a Crew (1:1 per Crew, in an existing `cc-dispatch-<works>` workspace or on a Supervision-Only machine) | `2ndcortex-labs/cc-dispatch-super` | https://github.com/2ndcortex-labs/cc-dispatch-super#readme |
 | Set up a phone/voice Works Project Commissioner in Gemini or Codex, or read the Commissioning Constitution & Skills | `2ndcortex-labs/cc-dispatch-commissioners` | https://github.com/2ndcortex-labs/cc-dispatch-commissioners#readme |

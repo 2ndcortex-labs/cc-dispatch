@@ -155,7 +155,7 @@ Follow these repositories in order — each owning README contains the complete,
 
 | Repository | Purpose | Primary Audience | Guide |
 | :--- | :--- | :--- | :--- |
-| **`cc-dispatch`** *(this repo)* | System architecture map, component relationships, and implementation router | Humans & AI Agents | [README.md](./README.md) · [AGENTS.md](./AGENTS.md) |
+| **`cc-dispatch`** *(this repo)* | System architecture map, component relationships, standing Works upgrade registry, and implementation router | Humans & AI Agents | [README.md](./README.md) · [WORKS_UPGRADES.md](./WORKS_UPGRADES.md) · [AGENTS.md](./AGENTS.md) |
 | **`cc-dispatch-works`** | Control plane & backend infrastructure (Dashboard Worker, D1 Orderbook, Railway Crew image, GSM & deploy scripts, Works Admin skills) | Master Works Admin | [README.md](https://github.com/2ndcortex-labs/cc-dispatch-works#readme) |
 | **`cc-dispatch-super`** | Lightweight runtime-only workspace for running Superintendent sessions (no admin infra or secrets) | Superintendents (Desktop / Team) | [README.md](https://github.com/2ndcortex-labs/cc-dispatch-super#readme) |
 | **`cc-dispatch-commissioners`** | Public Commissioner Constitution, Voice Stand-Up Skill, Guidebook Skill, and Gemini/Codex connector setup | Commissioners (Voice / Mobile) | [README.md](https://github.com/2ndcortex-labs/cc-dispatch-commissioners#readme) |
@@ -170,6 +170,12 @@ You do not clone or create these manually — `cc-dispatch-works` creates and wi
 | **`<org>/cc-dispatch-guidebooks`** | `works-setup-gsm.sh` | Works-level reusable guidebook template store (R/W for Commissioners & Operators; drawn upon to derive mandated Project guidebooks). |
 | **`<org>/nexus-<crew>`** | Crew provisioning (`Dashboard` / `bootstrap`) | Per-Crew engineering plans and working memory (R/W for the Crew, RO for Commissioners via `read_project_nexus`). |
 | **Target & Reference Repos** | Your existing product repos | Application codebases attached to a Project via the Dashboard (`Target` = R/W for Crews; `Reference` = RO context). |
+
+---
+
+## Standing Works Upgrade List (For Existing Works)
+
+Running one or more live Works? Check **[`WORKS_UPGRADES.md`](./WORKS_UPGRADES.md)** — the standing change list for **Master Works Admin agents** (and operators) detailing every platform update that requires a token update, Dashboard redeploy, GSM setting, Railway Crew redeploy, or Gemini Skill refresh, with exact check and apply instructions.
 
 ---
 
