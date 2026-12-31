@@ -87,7 +87,7 @@ When checking whether an existing Works needs updates (or when asked *"check for
    ```bash
    git pull --ff-only origin main
    ```
-2. *(Optional — only if this Works should reference an external read-only org guidebook template repository)* Store `SCL_ORG_GUIDEBOOKS_REPO=<org>/<repo>` in this Works' GSM secret (via `./scripts/works-setup-gsm.sh` or single-key update) before deploying. Leave unset if not needed.
+2. *(Optional — separate from this Works' own `<org>/cc-dispatch-guidebooks` repo)* Only if you want this Works to **also** read starter templates from a separate, external org-wide guidebook template repository (read-only), store `SCL_ORG_GUIDEBOOKS_REPO=<org>/<repo>` in this Works' GSM secret (via `./scripts/works-setup-gsm.sh` or single-key update) before deploying. Otherwise leave `SCL_ORG_GUIDEBOOKS_REPO` unset (this does not affect `<org>/cc-dispatch-guidebooks`).
 3. Redeploy the Works Dashboard (replace `<works>` with your Works slug; pass `--hostname <host>` if using a custom hostname):
    ```bash
    ./scripts/deploy-dispatch.sh --works <works>
