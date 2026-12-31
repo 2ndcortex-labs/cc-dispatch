@@ -72,11 +72,10 @@ When checking whether an existing Works needs updates (or when asked *"check for
 - **Priority:** Required *(for Project-level mandated guidebooks & updated Commissioner MCP tools)*
 
 #### What Changed
-- Added **Project-level mandated guidebooks** (`projects/<project>/guidebooks/<slug>.md`) under Commissioner jurisdiction:
-  - `/mcp/project` now exposes **8 tools** (adding `get_project_guidebook` and `upsert_project_guidebook`) with secret-leak and membrane-purity guards.
-  - Updating a Project guidebook automatically notifies Project Supers and syncs membrane-pure read-only copies (`0444`) into online Crews at `/workspace/.project-guidebooks/<slug>.md` (zero Crew git access to `super-docs` or template stores).
-  - Dashboard Project headers display `📚 <slug>` preview chips.
-- Added optional Works-level read-only Org template reference via **`SCL_ORG_GUIDEBOOKS_REPO`** in GSM → Worker var `ORG_GUIDEBOOKS_REPO` (exposed read-only to Commissioners via `get_works_guidebook(source="org")` and Dashboard `📚 Guidebooks`; never exposed to Crews).
+- Established the **3-tier Guidebook derivation hierarchy** (never a single static repo):
+  1. **Tier 1 — Org-Level Templates *(optional, read-only via `SCL_ORG_GUIDEBOOKS_REPO` in GSM → Worker var `ORG_GUIDEBOOKS_REPO`)*:** Broad upstream starting templates above individual Works, readable by Commissioners (`get_works_guidebook(source="org")`) and Dashboard `📚 Guidebooks`, never exposed to Crews. **Separate from Tier 2** — leaving it unset simply omits Tier 1 while Tiers 2 and 3 operate normally.
+  2. **Tier 2 — Works-Level Templates (`<org>/cc-dispatch-guidebooks`, auto-discovered per Works):** Per-Works reusable R/W templates drawn upon when scoping Projects.
+  3. **Tier 3 — Project-Level Mandated Guidebooks (`projects/<project>/guidebooks/<slug>.md`, Commissioner jurisdiction):** Operative architectural SOPs tailored to a specific Project (derived from Tier 2 and/or Tier 1). `/mcp/project` now exposes **8 tools** (adding `get_project_guidebook` and `upsert_project_guidebook` with secret-leak and membrane-purity guards); updates automatically notify Project Supers and sync read-only (`0444`) copies into online Crews at `/workspace/.project-guidebooks/<slug>.md` (zero Crew git access to `super-docs` or template stores). Dashboard Project headers display `📚 <slug>` preview chips.
 
 #### How to Check If Already Applied
 - Check local repo: `git merge-base --is-ancestor 51351c5 HEAD && echo OK || echo BEHIND`.
@@ -87,7 +86,11 @@ When checking whether an existing Works needs updates (or when asked *"check for
    ```bash
    git pull --ff-only origin main
    ```
-2. *(Optional — separate from this Works' own `<org>/cc-dispatch-guidebooks` repo)* Only if you want this Works to **also** read starter templates from a separate, external org-wide guidebook template repository (read-only), store `SCL_ORG_GUIDEBOOKS_REPO=<org>/<repo>` in this Works' GSM secret (via `./scripts/works-setup-gsm.sh` or single-key update) before deploying. Otherwise leave `SCL_ORG_GUIDEBOOKS_REPO` unset (this does not affect `<org>/cc-dispatch-guidebooks`).
+2. *(Optional — Tier 1 Org Template Reference only; completely separate from this Works' Tier 2 `<org>/cc-dispatch-guidebooks` repo)* Only if you want this Works to **also** read upstream starter templates from an external org-wide guidebook template repo (read-only), set `SCL_ORG_GUIDEBOOKS_REPO=<org>/<repo>` in this Works' shared GSM secret before deploying:
+   ```bash
+   ./scripts/works-setup-gsm.sh --works <works> --set-shared-key SCL_ORG_GUIDEBOOKS_REPO
+   ```
+   *(If pointing to a private repo in a different GitHub org, ensure this Works' GitHub token has read access to it. Leaving `SCL_ORG_GUIDEBOOKS_REPO` unset only omits Tier 1 — Tier 2 Works templates and Tier 3 Project mandated guidebooks operate normally.)*
 3. Redeploy the Works Dashboard (replace `<works>` with your Works slug; pass `--hostname <host>` if using a custom hostname):
    ```bash
    ./scripts/deploy-dispatch.sh --works <works>
@@ -177,7 +180,7 @@ When checking whether an existing Works needs updates (or when asked *"check for
 - Removed the legacy `/mcp/standup` alias — the sole Works Project MCP endpoint is now **`https://<works-host>/mcp/project`**.
 
 #### How to Check If Already Applied
-- Confirm `<org>/cc-dispatch-guidebooks` exists in the Works' GitHub organization and `SCL_GUIDEBOOKS_REPO` (or default `<org>/cc-dispatch-guidebooks`) is reachable by the Dashboard.
+- Confirm `<org>/cc-dispatch-guidebooks` exists in the Works' GitHub organization (auto-discovered from the Works' GitHub org) and is reachable by the Dashboard.
 - Confirm any Gemini/Codex Works Project Connector points to `https://<works-host>/mcp/project` (not `/mcp/standup`).
 
 #### Apply Instructions
