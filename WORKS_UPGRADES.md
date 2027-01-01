@@ -30,6 +30,7 @@ When checking whether an existing Works needs updates (or when asked *"check for
 
 | Upgrade ID | Date | Min Commit (`cc-dispatch-works`) | Scope | Priority | Summary |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **[`UPG-2027-01-01-01`](#upg-2027-01-01-01)** | 2027-01-01 | `e3f0637` | Dashboard Worker | Optional *(Recommended UI improvement)* | Launch Commissioner modal: `Convert Existing Chat to a Commissioner` toggle, `?` help, & recommended Project-first Day-0 card |
 | **[`UPG-2026-12-31-01`](#upg-2026-12-31-01)** | 2026-12-31 | `8e3a953` | Dashboard Worker | Required *(especially on shared CF accounts & new Works)* | Fix brand-new Works zero-tunnel isolation leak (`Unassigned Crews`) & add Day-0 startup card |
 | **[`UPG-2026-12-30-05`](#upg-2026-12-30-05)** | 2026-12-30 | `cdd64e5` | Railway Crew Image | Optional *(Recommended for Sub Crews)* | 26-hour idle Claude Sub auto-logout watchdog (`CLAUDE_IDLE_LOGOUT_HOURS=26`) |
 | **[`UPG-2026-12-30-04`](#upg-2026-12-30-04)** | 2026-12-30 | `51351c5` | Dashboard Worker · Optional GSM · Gemini Skill | Required *(for Project Guidebooks)* | 3-layer Guidebooks: optional Works-level RO org template ref, Commissioner Project guidebooks, & curated RO Crew sync |
@@ -40,6 +41,33 @@ When checking whether an existing Works needs updates (or when asked *"check for
 ---
 
 ## Detailed Upgrade Instructions
+
+### <a id="upg-2027-01-01-01"></a>`UPG-2027-01-01-01` — Launch Commissioner "Convert Existing Chat" Toggle & `?` Help
+
+- **Date:** 2027-01-01 · **Min Commit:** `e3f0637`
+- **Applies To:** Dashboard Worker
+- **Priority:** Optional *(Recommended Dashboard UI upgrade)*
+
+#### What Changed
+- Added a **`Convert Existing Chat to a Commissioner`** checkbox to the Launch Commissioner dialog (on both **Existing Project** and **New Project** forms, plus a live toggle on the generated Result screen) that switches the kickoff prompt to absorb and synthesize an existing brainstorming thread instead of starting from scratch.
+- Added a **`?`** help button (`commissioner-launch`) on the Launch Commissioner modal header.
+- Updated the Day-0 empty-Works startup card so **`+ Create Project Stub`** is primary/first and cleaned up remaining stale `Project Brief` placeholder copy.
+
+#### How to Check If Already Applied
+- Check local repo: `git merge-base --is-ancestor e3f0637 HEAD && echo OK || echo BEHIND`.
+- Open **`🏛️ + Commissioner`** on the Dashboard and verify both the **`?`** help button and **`Convert Existing Chat to a Commissioner`** checkbox appear.
+
+#### Apply Instructions
+1. Pull latest `cc-dispatch-works` `main` and redeploy:
+   ```bash
+   git pull --ff-only origin main
+   ./scripts/deploy-dispatch.sh --works <works>
+   ```
+
+#### Verify
+- `deploy-dispatch.sh` prints `OK` for all post-deploy checks (`Worker & D1`, `Access Gate`, `Access Bypass`, `AI Gateway`).
+
+---
 
 ### <a id="upg-2026-12-31-01"></a>`UPG-2026-12-31-01` — Brand-New Works Zero-Tunnel Isolation Fix & Day-0 Startup Card
 
